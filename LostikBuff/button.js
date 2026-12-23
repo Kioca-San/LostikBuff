@@ -1,7 +1,7 @@
 // Кнопка-бабочка и меню в стиле сайта. Цвета берутся из текущей темы.
 const AUTHOR_URL = "https://lostik.net/u/stw";
 
-function createButton({ get, save, toggle, transformSelection, insertSymbol }) {
+function createButton({ get, save, toggle, transformSelection, insertSymbol, preview }) {
   const host = document.createElement("div");
   host.id = "lostik-buff-ui";
   host.popover = "manual"; // верхний слой браузера
@@ -43,6 +43,19 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol }) {
       .symbols button { min-width: 0; min-height: 27px; padding: 2px; border: 1px solid var(--color-rule, #d8d0d9);
         white-space: nowrap; font-size: 13px; }
       .symbols button.wide { grid-column: span 3; font-size: 12px; }
+      .symbols.all { display: flex; flex-wrap: wrap; }
+      .symbols.all button { flex: 1 0 auto; min-width: 30px; min-height: 30px; padding: 2px 5px;
+        font-family: "Segoe UI Symbol", Tahoma, Arial, sans-serif; }
+      #menu.wide { width: 270px; overflow-x: hidden; }
+      .group { width: 100%; padding: 5px 3px 1px; font-size: 11px; color: var(--color-muted, #6c626d); }
+      .slider { display: flex; align-items: center; gap: 6px; padding: 2px 7px; font-size: 11px;
+        color: var(--color-muted, #6c626d); }
+      .slider span { width: 46px; flex: none; }
+      .slider input { flex: 1; min-width: 0; height: 10px; margin: 3px 0; appearance: none; touch-action: none;
+        border: 1px solid var(--color-field, #938297); }
+      .slider input::-webkit-slider-thumb { appearance: none; width: 8px; height: 16px; cursor: pointer;
+        background: #fff; border: 1px solid #222; }
+      .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border: 1px solid #8888; }
       .footer { margin-top: 3px; padding: 6px 7px 3px; font-size: 10px; text-align: center;
         border-top: 1px solid var(--color-rule, #d8d0d9); color: var(--color-muted, #6c626d); }
       .footer a { color: var(--color-accent, #713f50); }
@@ -54,6 +67,52 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol }) {
   const main = root.getElementById("main");
   const menu = root.getElementById("menu");
   let tab = "font";
+  let sliding = false; // пока тянут ползунок, меню не перерисовываем
+  let hsl = null;
+
+  function sliders(s) {
+    const current = allThemes(s).find((t) => t.id === s.theme)?.colors ?? s.themeColors;
+    if (!hsl || hslToHex(hsl.bg) !== current.bg || hslToHex(hsl.accent) !== current.accent) {
+      hsl = { bg: hexToHsl(current.bg), accent: hexToHsl(current.accent) };
+    }
+    for (const [key, title] of [["bg", "Фон"], ["accent", "Второй цвет"]]) {
+      const head = el("div", "label");
+      const swatch = el("i", "swatch", "", head);
+      el("span", "", title, head);
+      const inputs = ["Цвет", "Сочность", "Яркость"].map((name, i) => {
+        const row = el("label", "slider");
+        el("span", "", name, row);
+        const input = el("input", "", "", row);
+        input.type = "range";
+        input.min = 0;
+        input.max = i ? 100 : 360;
+        input.value = hsl[key][i];
+        input.setAttribute("aria-label", title + ": " + name);
+        return input;
+      });
+      const paint = () => {
+        const [h, sat, lig] = hsl[key];
+        swatch.style.background = hslToHex(hsl[key]);
+        inputs[0].style.background = "linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)";
+        inputs[1].style.background = `linear-gradient(to right, ${hslToHex([h, 0, lig])}, ${hslToHex([h, 100, lig])})`;
+        inputs[2].style.background = `linear-gradient(to right, #000, ${hslToHex([h, sat, 50])}, #fff)`;
+      };
+      paint();
+      inputs.forEach((input, i) => {
+        const data = () => ({ theme: "own", themeColors: ownColors(hsl.bg, hsl.accent) });
+        input.oninput = () => {
+          sliding = true;
+          hsl[key][i] = Number(input.value);
+          paint();
+          preview(data());
+        };
+        input.onchange = () => {
+          sliding = false;
+          save(data());
+        };
+      });
+    }
+  }
 
   function place(pos) {
     const x = Math.max(4, Math.min(pos?.x ?? innerWidth - 64, innerWidth - 56));
@@ -117,6 +176,10 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol }) {
           ? `linear-gradient(135deg, ${t.colors.bg} 55%, ${t.colors.accent} 55%)`
           : "linear-gradient(135deg, #fff 50%, #222 50%)";
       }
+      el("div", "line");
+      el("div", "label", "Своя тема — двигайте ползунки");
+      sliders(s);
+      el("div", "line");
       el("div", "label", "Бабочка");
       const shapes = el("div", "grid symbols");
       for (const shape of BUTTERFLIES) {
@@ -129,11 +192,7 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol }) {
     },
     symbols() {
       el("div", "label", "Нажмите, чтобы вставить в сообщение");
-      const grid = el("div", "grid symbols");
-      for (const symbol of SYMBOLS) {
-        const b = button(symbol, () => insertSymbol(symbol), grid, symbol.length > 2 ? "wide" : "");
-        b.title = symbol;
-      }
+      fillSymbols(el("div", "grid symbols all"), insertSymbol);
     },
   };
 
@@ -142,6 +201,7 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol }) {
     main.textContent = s.butterfly;
     main.classList.toggle("off", !s.enabled);
     main.title = "LostikBuff · " + (s.enabled ? currentFont(s).name : "шрифт выключен");
+    if (sliding) return;
     const scroll = menu.scrollTop;
     menu.replaceChildren();
     const heading = el("div", "heading");
@@ -152,6 +212,7 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol }) {
       const b = button(label, () => { tab = id; render(); menu.scrollTop = 0; }, tabs);
       b.setAttribute("aria-selected", id === tab);
     }
+    menu.classList.toggle("wide", tab === "symbols");
     TABS[tab](s);
     const footer = el("div", "footer", "Автор: ");
     const link = el("a", "", "stw", footer);
@@ -198,7 +259,9 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol }) {
   }
 
   // Нажатия не должны сбрасывать выделение в поле.
-  root.addEventListener("mousedown", (e) => e.preventDefault());
+  root.addEventListener("mousedown", (e) => {
+    if (e.target.tagName !== "INPUT") e.preventDefault(); // ползунки должны тянуться
+  });
 
   let drag = null;
   let moved = false;

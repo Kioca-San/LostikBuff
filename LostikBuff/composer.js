@@ -1,5 +1,22 @@
 // Кнопка каомодзи прямо в редакторе, рядом со смайлами и стикерами.
 // Панель лежит внутри редактора, поэтому работает и в окне "Новая запись".
+// Кнопки всех каомодзи по разделам.
+function fillSymbols(grid, insert) {
+  for (const [group, list] of SYMBOL_GROUPS) {
+    const title = document.createElement("div");
+    title.className = "group";
+    title.textContent = group;
+    grid.append(title);
+    for (const symbol of list) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = b.title = symbol;
+      b.onclick = () => insert(symbol);
+      grid.append(b);
+    }
+  }
+}
+
 function createComposerButtons({ get, toggle, insertInto }) {
   const hosts = new Set();
 
@@ -19,10 +36,12 @@ function createComposerButtons({ get, toggle, insertInto }) {
         .heading { margin: -3px -3px 3px; padding: 5px 7px; font: 11px Tahoma, Arial, sans-serif;
           background: var(--color-heading, #eee5ef); color: var(--color-accent, #713f50);
           border-bottom: 1px solid var(--color-rule, #d8d0d9); }
-        .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
-        .grid button { min-width: 0; min-height: 30px; padding: 2px; white-space: nowrap;
+        .grid { display: flex; flex-wrap: wrap; gap: 3px; }
+        .grid button { flex: 1 0 auto; min-width: 30px; min-height: 30px; padding: 2px 5px; white-space: nowrap;
+          font-family: "Segoe UI Symbol", Tahoma, Arial, sans-serif;
           border: 1px solid var(--color-rule, #d8d0d9); }
-        .grid button.wide { grid-column: span 3; font-size: 12px; }
+        .group { width: 100%; padding: 5px 3px 1px; font: 11px Tahoma, Arial, sans-serif;
+          color: var(--color-muted, #6c626d); }
         #state { width: 100%; margin-top: 3px; padding: 6px; font-size: 11px;
           border-top: 1px solid var(--color-rule, #d8d0d9); }
       </style>
@@ -39,15 +58,7 @@ function createComposerButtons({ get, toggle, insertInto }) {
       const s = get();
       state.textContent = s.enabled ? `Шрифт: ${currentFont(s).name} — выключить` : "Шрифт выключен — включить";
     };
-    // Каомодзи вперёд, потом одиночные символы.
-    for (const symbol of [...SYMBOLS].sort((a, b) => (b.length > 3) - (a.length > 3))) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = b.title = symbol;
-      if (symbol.length > 2) b.className = "wide";
-      b.onclick = () => insertInto(field, symbol);
-      root.querySelector(".grid").append(b);
-    }
+    fillSymbols(root.querySelector(".grid"), (symbol) => insertInto(field, symbol));
     state.onclick = () => { toggle(); showState(); };
     root.addEventListener("mousedown", (e) => e.preventDefault()); // не сбивать курсор в тексте
     for (const type of ["click", "pointerdown"]) host.addEventListener(type, (e) => e.stopPropagation());
@@ -75,7 +86,8 @@ function createComposerButtons({ get, toggle, insertInto }) {
     const smileys = toolbar.querySelector(":scope > .composer-smileys");
     if (getComputedStyle(toolbar).display !== "contents") {
       // Обычная строка кнопок (новая запись): встаём сразу после смайлов.
-      host.style.cssText = "display:inline-block;flex:none;width:32px;height:32px";
+      const flow = "display:inline-block;flex:none;width:32px;height:32px";
+      if (host.dataset.css !== flow) host.style.cssText = host.dataset.css = flow;
       if (smileys && smileys.nextSibling !== host) smileys.after(host);
       return;
     }

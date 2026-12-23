@@ -11,11 +11,21 @@
   document.documentElement.append(themeStyle);
 
   const api = globalThis.chrome;
-  // В профилях (/u/…) у каждого своё оформление — тему там не применяем.
-  let path;
+  // Тему не применяем на самой странице профиля и там, где под /u/ есть оформление автора.
+  // Списки вроде /u/имя/subscriptions красятся как обычные страницы.
+  function hasOwnDesign() {
+    const path = location.pathname;
+    if (/^\/u(\/[^/]+)?\/?$/.test(path)) return true;
+    return path.startsWith("/u/") && !!document.querySelector('[style*="--color-paper:"]');
+  }
   function applyTheme() {
-    path = location.pathname;
-    themeStyle.textContent = /^\/u(\/|$)/.test(path) ? "" : themeCss(settings);
+    const css = hasOwnDesign() ? "" : themeCss(settings);
+    if (themeStyle.textContent !== css) themeStyle.textContent = css;
+  }
+  // Предпросмотр во время движения ползунка (без записи в память).
+  function preview(data) {
+    Object.assign(settings, data);
+    applyTheme();
   }
   function refresh() {
     applyTheme();
@@ -231,13 +241,13 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    ui = createButton({ get: () => settings, save, toggle, transformSelection, insertSymbol });
+    ui = createButton({ get: () => settings, save, toggle, transformSelection, insertSymbol, preview });
     extendSiteMenu();
     const updateComposers = createComposerButtons({ get: () => settings, toggle, insertInto });
     let queued = false;
     const update = () => {
       queued = false;
-      if (location.pathname !== path) applyTheme();
+      applyTheme();
       extendSiteMenu();
       updateComposers();
       ui.attach();
@@ -246,7 +256,7 @@
       if (!queued) queued = !!requestAnimationFrame(update);
     };
     new MutationObserver(schedule).observe(document.documentElement,
-      { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
+      { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style"] });
     addEventListener("resize", schedule);
     update();
     addEventListener("popstate", applyTheme);
