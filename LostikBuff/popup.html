@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<style>
+  :root { --color-paper: #fff; --color-ink: #302b31; --color-accent: #713f50; --color-rule: #d8d0d9;
+    --color-field: #938297; --color-heading: #eee5ef; --color-muted: #6c626d; }
+  body { width: 330px; margin: 0; padding: 14px; font: 13px Tahoma, Arial, sans-serif;
+    background: var(--color-paper); color: var(--color-ink); }
+  h1 { margin: -14px -14px 12px; padding: 9px 14px; font-size: 14px; background: var(--color-heading);
+    color: var(--color-accent); border-bottom: 1px solid var(--color-rule); }
+  label { display: block; margin-top: 10px; }
+  [hidden] { display: none !important; }
+  input[type=text], select { box-sizing: border-box; width: 100%; margin-top: 4px; padding: 6px;
+    background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-field); }
+  input[type=checkbox] { accent-color: var(--color-accent); }
+  button { margin: 12px 8px 0 0; padding: 6px 12px; background: var(--color-paper); color: var(--color-accent);
+    border: 1px solid var(--color-field); cursor: pointer; }
+  hr { border: 0; border-top: 1px solid var(--color-rule); margin: 14px 0; }
+  small { color: var(--color-muted); }
+  a { color: var(--color-accent); }
+</style>
+<style id="themeStyle"></style>
+<h1><span id="logo"></span> LostikBuff</h1>
+<label><input type="checkbox" id="enabled"> Шрифт включён (Alt+Shift+F)</label>
+<label>Шрифт (Alt+Shift+S — следующий)<select id="font"></select></label>
+<div id="editor">
+  <label id="nameRow">Название<input type="text" id="name"></label>
+  <label><span id="ruLabel">Русские, от А до Я (33)</span><input type="text" id="ru"></label>
+  <label><input type="checkbox" id="ruLowOn"> Отдельные маленькие русские буквы</label>
+  <label id="ruLowRow" hidden>Русские маленькие, а–я (33)<input type="text" id="ruLow"></label>
+  <label>Английские большие, A–Z (26)<input type="text" id="enUp"></label>
+  <label>Английские маленькие, a–z (26)<input type="text" id="enLow"></label>
+  <button id="save">Сохранить</button><button id="reset">Сбросить</button><button id="remove">Удалить</button>
+</div>
+<button id="add">+ Новый шрифт</button>
+<hr>
+<label>Тема сайта<select id="theme"></select></label>
+<div id="colors">
+  <label>Фон <input type="color" id="bg"></label>
+  <label>Блоки <input type="color" id="panel"></label>
+  <label>Текст <input type="color" id="text"></label>
+  <label>Ссылки и кнопки <input type="color" id="accent"></label>
+</div>
+<small>В профилях (/u/…) тема не применяется.</small>
+<p id="status" role="status"></p>
+<small>Alt+Shift+R — переделать выделенный текст.</small>
+<p><small>Автор: <a href="https://lostik.net/u/stw" target="_blank">stw</a></small></p>
+<p><small><a href="https://www.donationalerts.com/r/kioca_stw" target="_blank" rel="noopener noreferrer">♡ донат</a> — только если хотите. Вам деньги нужнее.</small></p>
+<script src="font.js"></script>
+<script src="theme.js"></script>
+<script src="popup.js"></script>
+</html>

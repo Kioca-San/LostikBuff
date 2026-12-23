@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "LostikBuff",
+  "version": "2.2",
+  "description": "Шрифты, темы и символы для lostik.net. Автор: https://lostik.net/u/stw",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "LostikBuff",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://lostik.net/*"
+      ],
+      "js": [
+        "font.js",
+        "theme.js",
+        "button.js",
+        "composer.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "lostik-font@local"
+    }
+  },
+  "author": "stw",
+  "homepage_url": "https://lostik.net/u/stw",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "font.js",
+      "theme.js",
+      "background.js"
+    ]
+  }
+}
