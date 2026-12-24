@@ -20,6 +20,10 @@ const DEFAULTS = {
   butterfly: "Ƹ̵̡Ӝ̵̨̄Ʒ",
   flying: false,
   autoreplace: false,
+  snow: false,
+  snowAlpha: 0.5,
+  garland: false,
+  ownAuto: true, // в своей теме блоки и текст подбираются к фону
   themeColors: { bg: "#1b1d2a", panel: "#25283a", text: "#e6e8f5", accent: "#9db4ff" },
 };
 

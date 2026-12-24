@@ -1,6 +1,12 @@
 const $ = (id) => document.getElementById(id);
 const status = (text) => ($("status").textContent = text);
 let s;
+const picker = createPicker({
+  get: () => s,
+  preview: (data) => { Object.assign(s, data); $("themeStyle").textContent = themeCss(s); },
+  save: (data) => store(data),
+});
+$("colors").append(picker.node);
 
 function render() {
   $("themeStyle").textContent = themeCss(s);
@@ -21,7 +27,12 @@ function render() {
   $("ruLow").value = font.ruLow || font.ru || "";
   $("theme").replaceChildren(...allThemes(s).map((t) => new Option(t.name, t.id, false, t.id === s.theme)));
   $("colors").hidden = s.theme !== "own";
-  for (const [key, value] of Object.entries(s.themeColors)) $(key).value = value;
+  if (s.theme === "own") picker.sync();
+  $("snow").checked = s.snow;
+  $("alphaRow").hidden = !s.snow;
+  $("snowAlpha").replaceChildren(...SNOW_ALPHAS.map(([name, value]) => new Option(name, value, false, value === s.snowAlpha)));
+  $("garland").checked = s.garland;
+  $("newYear").textContent = newYearText();
 }
 function store(data, message = "") {
   Object.assign(s, data);
@@ -58,9 +69,9 @@ $("remove").onclick = () =>
   store({ custom: s.custom.filter((f) => f.id !== currentFont(s).id), font: "mine" }, "Удалено");
 
 $("theme").onchange = () => store({ theme: $("theme").value });
-for (const key of Object.keys(DEFAULTS.themeColors)) {
-  $(key).onchange = () => store({ themeColors: { ...s.themeColors, [key]: $(key).value } });
-}
+$("snowAlpha").onchange = () => store({ snowAlpha: Number($("snowAlpha").value) });
+$("garland").onchange = () => store({ garland: $("garland").checked });
+$("snow").onchange = () => store({ snow: $("snow").checked });
 
 // Включается для того шрифта, который сейчас выбран.
 $("ruLowOn").onchange = () => {

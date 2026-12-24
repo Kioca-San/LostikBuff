@@ -35,18 +35,20 @@
 <button id="add">+ Новый шрифт</button>
 <hr>
 <label>Тема сайта<select id="theme"></select></label>
-<div id="colors">
-  <label>Фон <input type="color" id="bg"></label>
-  <label>Блоки <input type="color" id="panel"></label>
-  <label>Текст <input type="color" id="text"></label>
-  <label>Ссылки и кнопки <input type="color" id="accent"></label>
-</div>
+<div id="colors"></div>
 <small>В профилях (/u/…) тема не применяется.</small>
+<label><input type="checkbox" id="snow"> ❄ Снег</label>
+<label id="alphaRow">Видимость снега<select id="snowAlpha"></select></label>
+<label><input type="checkbox" id="garland"> 🎄 Гирлянда</label>
+<p id="newYear"></p>
 <p id="status" role="status"></p>
 <small>Alt+Shift+R — переделать выделенный текст.</small>
 <p><small>Автор: <a href="https://lostik.net/u/stw" target="_blank">stw</a></small></p>
 <p><small><a href="https://www.donationalerts.com/r/kioca_stw" target="_blank" rel="noopener noreferrer">♡ донат</a> — только если хотите. Вам деньги нужнее.</small></p>
 <script src="font.js"></script>
 <script src="theme.js"></script>
+<script src="picker.js"></script>
+<script src="snow.js"></script>
+<script src="holiday.js"></script>
 <script src="popup.js"></script>
 </html>
