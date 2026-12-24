@@ -25,9 +25,9 @@ function render() {
   $("ruLowRow").hidden = !low;
   $("ruLabel").textContent = low ? "Русские большие, А–Я (33)" : "Русские, от А до Я (33)";
   $("ruLow").value = font.ruLow || font.ru || "";
-  $("theme").replaceChildren(...allThemes(s).map((t) => new Option(t.name, t.id, false, t.id === s.theme)));
-  $("colors").hidden = s.theme !== "own";
-  if (s.theme === "own") picker.sync();
+  $("theme").replaceChildren(...allThemes(s).map((t) => new Option(t.name, t.id, false, t.id === activeThemeId(s))));
+  $("colors").hidden = activeThemeId(s) !== "own";
+  if (activeThemeId(s) === "own") picker.sync();
   $("snow").checked = s.snow;
   $("alphaRow").hidden = !s.snow;
   $("snowAlpha").replaceChildren(...SNOW_ALPHAS.map(([name, value]) => new Option(name, value, false, value === s.snowAlpha)));
@@ -68,7 +68,7 @@ $("add").onclick = () => {
 $("remove").onclick = () =>
   store({ custom: s.custom.filter((f) => f.id !== currentFont(s).id), font: "mine" }, "Удалено");
 
-$("theme").onchange = () => store({ theme: $("theme").value });
+$("theme").onchange = () => store({ theme: $("theme").value, autoTheme: false });
 $("snowAlpha").onchange = () => store({ snowAlpha: Number($("snowAlpha").value) });
 $("garland").onchange = () => store({ garland: $("garland").checked });
 $("snow").onchange = () => store({ snow: $("snow").checked });

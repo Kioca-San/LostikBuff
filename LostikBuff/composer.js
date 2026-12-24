@@ -1,8 +1,10 @@
 // Кнопка каомодзи прямо в редакторе, рядом со смайлами и стикерами.
 // Панель лежит внутри редактора, поэтому работает и в окне "Новая запись".
 // Кнопки всех каомодзи по разделам.
-function fillSymbols(grid, insert) {
-  for (const [group, list] of SYMBOL_GROUPS) {
+function fillSymbols(grid, insert, used = {}) {
+  grid.replaceChildren();
+  const favorites = favoriteSymbols(used);
+  for (const [group, list] of [...(favorites.length ? [["Часто", favorites]] : []), ...SYMBOL_GROUPS]) {
     const title = document.createElement("div");
     title.className = "group";
     title.textContent = group;
@@ -10,7 +12,7 @@ function fillSymbols(grid, insert) {
     for (const symbol of list) {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = b.title = symbol;
+      b.textContent = b.title = symbol.replace("{}", "…");
       b.onclick = () => insert(symbol);
       grid.append(b);
     }
@@ -58,7 +60,7 @@ function createComposerButtons({ get, toggle, insertInto }) {
       const s = get();
       state.textContent = s.enabled ? `Шрифт: ${currentFont(s).name} — выключить` : "Шрифт выключен — включить";
     };
-    fillSymbols(root.querySelector(".grid"), (symbol) => insertInto(field, symbol));
+    const fill = () => fillSymbols(root.querySelector(".grid"), (symbol) => insertInto(field, symbol), get().used);
     state.onclick = () => { toggle(); showState(); };
     root.addEventListener("mousedown", (e) => e.preventDefault()); // не сбивать курсор в тексте
     for (const type of ["click", "pointerdown"]) host.addEventListener(type, (e) => e.stopPropagation());
@@ -72,6 +74,7 @@ function createComposerButtons({ get, toggle, insertInto }) {
         return;
       }
       showState();
+      fill();
       panel.showPopover();
       const anchor = host.getBoundingClientRect();
       const box = panel.getBoundingClientRect();

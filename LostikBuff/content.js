@@ -10,6 +10,10 @@
   themeStyle.id = "lostik-theme";
   document.documentElement.append(themeStyle);
 
+  const friendStyle = document.createElement("style");
+  friendStyle.id = "lostik-friends";
+  document.documentElement.append(friendStyle);
+
   const api = globalThis.chrome;
   // Тему не применяем на самой странице профиля и там, где под /u/ есть оформление автора.
   // Списки вроде /u/имя/subscriptions красятся как обычные страницы.
@@ -19,7 +23,9 @@
     return path.startsWith("/u/") && !!document.querySelector('[style*="--color-paper:"]');
   }
   function applyTheme() {
-    const css = hasOwnDesign() ? "" : themeCss(settings);
+    const css = (hasOwnDesign() ? "" : themeCss(settings) + backgroundCss(settings)) + readingCss(settings);
+    const marks = friendsCss(settings.friends);
+    if (friendStyle.textContent !== marks) friendStyle.textContent = marks;
     if (themeStyle.textContent !== css) themeStyle.textContent = css;
   }
   // Предпросмотр во время движения ползунка (без записи в память).
@@ -110,7 +116,35 @@
     const field = target ?? getField(document.activeElement) ?? lastField;
     if (!field?.isConnected) return notify("Сначала нажмите на поле сообщения");
     field.focus();
-    insert(symbol);
+    if (symbol.includes("{}")) frame(field, symbol);
+    else if (DIVIDERS.has(symbol)) divider(field, symbol);
+    else insert(symbol);
+    const used = { ...settings.used, [symbol]: (settings.used[symbol] ?? 0) + 1 };
+    save({ used: Object.fromEntries(Object.entries(used).sort((a, b) => b[1] - a[1]).slice(0, 60)) });
+  }
+
+  const selectedText = (field) =>
+    field instanceof HTMLTextAreaElement ? field.value.slice(field.selectionStart, field.selectionEnd)
+      : field.contains(getSelection().anchorNode) ? getSelection().toString() : "";
+
+  // Рамка вокруг выделенного; без выделения курсор встаёт внутрь рамки.
+  function frame(field, template) {
+    const text = selectedText(field);
+    const [left, right] = template.split("{}");
+    insert(left + text + right);
+    if (text) return;
+    if (field instanceof HTMLTextAreaElement) {
+      const at = field.selectionStart - right.length;
+      field.setSelectionRange(at, at);
+    } else {
+      const steps = [...new Intl.Segmenter().segment(right)].length;
+      for (let i = 0; i < steps; i++) getSelection().modify("move", "backward", "character");
+    }
+  }
+  // Разделитель занимает отдельную строку.
+  function divider(field, line) {
+    const before = textBeforeCaret(field);
+    insert((before && !before.endsWith("\n") ? "\n" : "") + line + "\n");
   }
 
   function insert(text) {
@@ -243,6 +277,16 @@
   document.addEventListener("DOMContentLoaded", () => {
     ui = createButton({ get: () => settings, save, toggle, transformSelection, insertSymbol, preview });
     extendSiteMenu();
+    createTypingEffect(() => settings);
+    createImageZoom(() => settings);
+    Fireworks.watch(() => settings, save);
+    // Смена дневной и ночной темы.
+    let shown = activeThemeId(settings);
+    setInterval(() => {
+      if (activeThemeId(settings) === shown) return;
+      shown = activeThemeId(settings);
+      refresh();
+    }, 20000);
     const updateComposers = createComposerButtons({ get: () => settings, toggle, insertInto });
     let queued = false;
     const update = () => {

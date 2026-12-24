@@ -23,6 +23,22 @@ const DEFAULTS = {
   snow: false,
   snowAlpha: 0.5,
   garland: false,
+  friends: {}, // логин -> цвет метки
+  typing: "off",
+  autoTheme: false, // темы по времени суток
+  dayTheme: "sakura",
+  nightTheme: "night",
+  dayStart: 8,
+  nightStart: 20,
+  fireworks: true,
+  fireworksYear: 0,
+  bgOn: false,
+  bgImage: "",
+  bgVeil: 78,
+  textSize: 0, // размер текста сайта, 0 — не менять
+  compact: false,
+  zoomImages: false,
+  used: {}, // сколько раз вставляли символ
   ownAuto: true, // в своей теме блоки и текст подбираются к фону
   themeColors: { bg: "#1b1d2a", panel: "#25283a", text: "#e6e8f5", accent: "#9db4ff" },
 };

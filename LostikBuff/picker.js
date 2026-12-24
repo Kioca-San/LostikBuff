@@ -66,7 +66,7 @@ function createPicker({ get, preview, save }) {
   let drawn = -1;
 
   // Берём цвета выбранной темы: свою можно начать с любой готовой.
-  const colors = () => allThemes(get()).find((t) => t.id === get().theme)?.colors ?? get().themeColors;
+  const colors = () => allThemes(get()).find((t) => t.id === activeThemeId(get()))?.colors ?? get().themeColors;
 
   const tabs = PICK_TARGETS.map(([key, title]) => {
     const b = document.createElement("button");
@@ -127,7 +127,7 @@ function createPicker({ get, preview, save }) {
       const { panel, text } = ownColors(hexToHsl(color), hexToHsl(own.accent));
       Object.assign(own, { panel, text });
     }
-    return { theme: "own", themeColors: own };
+    return { theme: "own", autoTheme: false, themeColors: own };
   }
   function set(next, fromHsv, done, keepHex) {
     color = fromHsv ? rgbToHex(hsvToRgb(...next)) : next;

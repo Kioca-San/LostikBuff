@@ -25,7 +25,11 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
         background: var(--color-heading, #eee5ef); color: var(--color-accent, #713f50);
         border-bottom: 1px solid var(--color-rule, #d8d0d9); }
       .tabs { display: flex; margin: 0 -3px 3px; border-bottom: 1px solid var(--color-rule, #d8d0d9); }
-      .tabs button { flex: 1; padding: 6px 0; }
+      .tabs button { flex: auto; padding: 6px 2px; font-size: 11px; }
+      .add { display: flex; padding: 0 4px; }
+      .add input { flex: 1; min-width: 0; }
+      input:not([type]), select { font: 12px Tahoma, Arial, sans-serif; padding: 3px; background: var(--color-paper, #fff);
+        color: var(--color-ink, #302b31); border: 1px solid var(--color-field, #938297); }
       .tabs button[aria-selected=true] { background: var(--color-selected, #f4eef5);
         box-shadow: inset 0 -2px var(--color-accent, #713f50); }
       .item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 29px; padding: 4px 7px; text-align: left; }
@@ -46,7 +50,10 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
       .symbols.all { display: flex; flex-wrap: wrap; }
       .symbols.all button { flex: 1 0 auto; min-width: 30px; min-height: 30px; padding: 2px 5px;
         font-family: "Segoe UI Symbol", Tahoma, Arial, sans-serif; }
-      #menu.wide { width: 270px; overflow-x: hidden; }
+      #menu.wide { width: 300px; overflow-x: hidden; }
+      .slider { display: flex; align-items: center; gap: 8px; padding: 2px 7px; }
+      .slider input { flex: 1; accent-color: var(--color-accent, #713f50); }
+      .slider span { width: 52px; flex: none; }
       .group { width: 100%; padding: 5px 3px 1px; font-size: 11px; color: var(--color-muted, #6c626d); }
       .footer { margin-top: 3px; padding: 6px 7px 3px; font-size: 10px; text-align: center;
         border-top: 1px solid var(--color-rule, #d8d0d9); color: var(--color-muted, #6c626d); }
@@ -104,6 +111,32 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
   }
   const close = () => (menu.hidden = true);
 
+  let fileMessage = "", bgMessage = "", friendMessage = "", friendDraft = "";
+  function pressed(b, on) {
+    b.setAttribute("aria-pressed", on);
+    if (on) b.style.background = "var(--color-selected, #f4eef5)";
+  }
+  function choices(list, current, pick) {
+    const grid = el("div", "grid symbols");
+    for (const [name, value] of list) {
+      const b = button(name, () => pick(value), grid);
+      b.style.gridColumn = "span 2";
+      pressed(b, value === current);
+    }
+  }
+  function dots(current, pick) {
+    const grid = el("div", "grid themes");
+    for (const t of allThemes(get())) {
+      const dot = button("", () => pick(t.id), grid);
+      dot.title = t.name;
+      dot.setAttribute("aria-label", "Тема: " + t.name);
+      dot.setAttribute("aria-pressed", t.id === current);
+      dot.style.background = t.colors
+        ? `linear-gradient(135deg, ${t.colors.bg} 55%, ${t.colors.accent} 55%)`
+        : "linear-gradient(135deg, #fff 50%, #222 50%)";
+    }
+  }
+
   const TABS = {
     font(s) {
       item("⏻", s.enabled ? "Выключить шрифт" : "Включить шрифт", () => { close(); toggle(); });
@@ -117,47 +150,136 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
       item("⇄", "Автозамена -- -> <3 ...", () => save({ autoreplace: !s.autoreplace }), s.autoreplace);
     },
     theme(s) {
-      el("div", "label", "Тема: " + (allThemes(s).find((t) => t.id === s.theme)?.name ?? ""));
-      const grid = el("div", "grid themes");
-      for (const t of allThemes(s)) {
-        const dot = button("", () => save({ theme: t.id }), grid);
-        dot.title = t.name;
-        dot.setAttribute("aria-label", "Тема: " + t.name);
-        dot.setAttribute("aria-pressed", t.id === s.theme);
-        dot.style.background = t.colors
-          ? `linear-gradient(135deg, ${t.colors.bg} 55%, ${t.colors.accent} 55%)`
-          : "linear-gradient(135deg, #fff 50%, #222 50%)";
+      const now = activeThemeId(s);
+      el("div", "label", "Тема: " + (allThemes(s).find((t) => t.id === now)?.name ?? ""));
+      dots(now, (id) => save({ theme: id, autoTheme: false }));
+      el("div", "line");
+      item("◐", "Темы по времени суток", () => save({ autoTheme: !s.autoTheme }), s.autoTheme);
+      if (s.autoTheme) {
+        for (const [title, key, hourKey] of [["Днём", "dayTheme", "dayStart"], ["Ночью", "nightTheme", "nightStart"]]) {
+          el("div", "label", `${title}: ${allThemes(s).find((t) => t.id === s[key])?.name ?? ""}`);
+          dots(s[key], (id) => save({ [key]: id }));
+          const row = el("label", "label", `${title} с `);
+          const hours = el("select", "", "", row);
+          hours.setAttribute("aria-label", title + " с какого часа");
+          for (let h = 0; h < 24; h++) hours.append(new Option(h + ":00", h, false, h === s[hourKey]));
+          hours.onchange = () => save({ [hourKey]: Number(hours.value) });
+        }
+      }
+      el("div", "line");
+      item("▣", "Своя картинка на фоне", () => save({ bgOn: !s.bgOn }), s.bgOn);
+      if (s.bgOn) {
+        const row = el("label", "label", s.bgImage ? "Заменить картинку: " : "Выберите картинку: ");
+        const file = el("input", "", "", row);
+        file.type = "file";
+        file.accept = "image/*";
+        file.style.width = "100%";
+        file.onchange = async () => {
+          try {
+            bgMessage = "";
+            save({ bgImage: await readBackground(file.files[0]) });
+          } catch {
+            bgMessage = "Не получилось открыть картинку";
+            render();
+          }
+        };
+        if (bgMessage) el("div", "label", bgMessage);
+        el("div", "label", "Плашка под текстом");
+        choices(VEILS, s.bgVeil, (bgVeil) => save({ bgVeil }));
+        if (s.bgImage) item("✕", "Убрать картинку", () => save({ bgImage: "" }));
       }
       el("div", "line");
       el("div", "label", "Своя тема — палитра");
       menu.append(picker.node);
       picker.sync();
+    },
+    effects(s) {
+      el("div", "label", "При печати из-под курсора летят");
+      const kinds = el("div", "grid symbols all");
+      for (const [id, name] of TYPING) pressed(button(name, () => save({ typing: id }), kinds), s.typing === id);
       el("div", "line");
       el("div", "label", "Бабочка");
       const shapes = el("div", "grid symbols");
-      for (const shape of BUTTERFLIES) {
-        const b = button(shape, () => save({ butterfly: shape }), shapes, "wide");
-        b.setAttribute("aria-pressed", shape === s.butterfly);
-        if (shape === s.butterfly) b.style.background = "var(--color-selected, #f4eef5)";
+      for (const shape of BUTTERFLIES) pressed(button(shape, () => save({ butterfly: shape }), shapes, "wide"), shape === s.butterfly);
+      item("✦", "Летающие бабочки", () => save({ flying: !s.flying }), s.flying);
+      el("div", "line");
+      item("❄", "Снег", () => save({ snow: !s.snow }), s.snow);
+      if (s.snow) choices(SNOW_ALPHAS, s.snowAlpha, (snowAlpha) => save({ snowAlpha }));
+      item("🎄", "Гирлянда", () => save({ garland: !s.garland }), s.garland);
+      item("🎆", "Фейерверк в новогоднюю полночь", () => save({ fireworks: !s.fireworks }), s.fireworks);
+      item("▷", "Посмотреть фейерверк", () => { close(); Fireworks.launch(6); });
+      el("div", "label", newYearText());
+    },
+    friends(s) {
+      const profile = location.pathname.match(/^\/u\/([^/]+)/)?.[1];
+      el("div", "label", "Логин или ссылка на профиль");
+      const name = el("input", "", "", el("div", "add"));
+      name.value = friendDraft || (profile ? decodeURIComponent(profile) : "");
+      name.setAttribute("aria-label", "Логин друга");
+      name.oninput = () => (friendDraft = name.value);
+      name.onkeydown = (e) => e.stopPropagation();
+      el("div", "label", friendMessage || "Нажмите на цвет, чтобы поставить метку");
+      const grid = el("div", "grid themes");
+      for (const color of FRIEND_COLORS) {
+        const dot = button("", () => {
+          const login = parseLogin(name.value);
+          friendMessage = login ? "" : "Сначала впишите логин";
+          if (!login) return render();
+          friendDraft = "";
+          save({ friends: { ...s.friends, [login.toLowerCase()]: color } });
+        }, grid);
+        dot.style.background = color;
+        dot.setAttribute("aria-label", "Цвет " + color);
       }
       el("div", "line");
-      item("✦", "Летающие бабочки", () => save({ flying: !s.flying }), s.flying);
-      item("❄", "Снег", () => save({ snow: !s.snow }), s.snow);
-      item("🎄", "Гирлянда", () => save({ garland: !s.garland }), s.garland);
-      el("div", "label", newYearText());
-      if (!s.snow) return;
-      el("div", "label", "Видимость снега");
-      const alphas = el("div", "grid symbols");
-      for (const [name, value] of SNOW_ALPHAS) {
-        const b = button(name, () => save({ snowAlpha: value }), alphas);
-        b.style.gridColumn = "span 2";
-        b.setAttribute("aria-pressed", value === s.snowAlpha);
-        if (value === s.snowAlpha) b.style.background = "var(--color-selected, #f4eef5)";
+      for (const [login, color] of Object.entries(s.friends)) {
+        const row = item("●", login, () => {
+          const friends = { ...s.friends };
+          delete friends[login];
+          save({ friends });
+        });
+        row.title = "Убрать метку";
+        row.firstChild.style.color = color;
+        el("span", "check", "✕", row);
       }
     },
+    feed(s) {
+      el("div", "label", "Размер текста на сайте");
+      const row = el("label", "slider");
+      const range = el("input", "", "", row);
+      range.type = "range";
+      range.min = 0;
+      range.max = TEXT_SIZES.length - 1;
+      range.value = Math.max(0, TEXT_SIZES.indexOf(s.textSize));
+      range.setAttribute("aria-label", "Размер текста");
+      const value = el("span", "", s.textSize ? s.textSize + " px" : "обычный", row);
+      range.oninput = () => (value.textContent = TEXT_SIZES[range.value] ? TEXT_SIZES[range.value] + " px" : "обычный");
+      range.onchange = () => save({ textSize: TEXT_SIZES[range.value] });
+      item("≡", "Компактная лента", () => save({ compact: !s.compact }), s.compact);
+      item("⤢", "Увеличивать картинки при наведении", () => save({ zoomImages: !s.zoomImages }), s.zoomImages);
+      el("div", "line");
+      el("div", "label", "Перенос настроек");
+      item("⇩", "Сохранить в файл", () => exportSettings(get()));
+      const pick = el("label", "label", "Загрузить из файла: ");
+      const file = el("input", "", "", pick);
+      file.type = "file";
+      file.accept = ".json,application/json";
+      file.style.width = "100%";
+      file.onchange = async () => {
+        try {
+          const data = parseSettings(await file.files[0].text());
+          fileMessage = "Настройки загружены";
+          save(data);
+        } catch {
+          fileMessage = "Это не файл настроек LostikBuff";
+          render();
+        }
+      };
+      if (fileMessage) el("div", "label", fileMessage);
+    },
     symbols() {
-      el("div", "label", "Нажмите, чтобы вставить в сообщение");
-      fillSymbols(el("div", "grid symbols all"), insertSymbol);
+      el("div", "label", "Нажмите, чтобы вставить. Для рамки сначала выделите текст");
+      fillSymbols(el("div", "grid symbols all"), (symbol) => insertSymbol(symbol), get().used);
     },
   };
 
@@ -176,11 +298,11 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
     el("strong", "", "LostikBuff", heading);
     el("span", "", s.butterfly, heading);
     const tabs = el("div", "tabs");
-    for (const [id, label] of [["font", "Шрифт"], ["theme", "Темы"], ["symbols", "Символы"]]) {
+    for (const [id, label] of [["font", "Шрифт"], ["theme", "Темы"], ["effects", "Эффекты"], ["friends", "Друзья"], ["feed", "Лента"], ["symbols", "Символы"]]) {
       const b = button(label, () => { tab = id; render(); menu.scrollTop = 0; }, tabs);
       b.setAttribute("aria-selected", id === tab);
     }
-    menu.classList.toggle("wide", tab !== "font");
+    menu.classList.add("wide");
     TABS[tab](s);
     const footer = el("div", "footer", "Автор: ");
     const link = el("a", "", "stw", footer);
@@ -229,7 +351,7 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
 
   // Нажатия не должны сбрасывать выделение в поле.
   root.addEventListener("mousedown", (e) => {
-    if (!e.target.closest("input, label")) e.preventDefault(); // ползунки и поля палитры должны работать
+    if (!e.target.closest("input, label, select")) e.preventDefault(); // ползунки и поля палитры должны работать
   });
 
   let drag = null;

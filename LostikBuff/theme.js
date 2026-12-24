@@ -23,11 +23,15 @@ const THEMES = [
   T("ice", "Лёд", "#f4f9ff", "#e3effd", "#1d2b3e", "#1d5fa8"),
   T("lavender", "Лаванда", "#f8f5ff", "#ede7fc", "#2d2442", "#6840b5"),
 ];
+const DIVIDERS = new Set();
 const DONATE_URL = "https://www.donationalerts.com/r/kioca_stw";
 const allThemes = (s) => [...THEMES, { id: "own", name: "Своя", colors: s.themeColors }];
 
 const BUTTERFLIES = ["Ƹ̵̡Ӝ̵̨̄Ʒ", "εїз", "ʚɞ", "ƸӜƷ"];
 const SYMBOL_GROUPS = [
+  // "{}" — место для текста: выделите его и нажмите на рамку.
+  ["Рамки", ["୨♡୧ {} ୨♡୧", "✦ {} ✦", "⋆｡°✩ {} ✩°｡⋆", "꒰ {} ꒱", "『{}』", "【{}】", "✿ {} ✿", "❄ {} ❄", "Ƹ̵̡Ӝ̵̨̄Ʒ {} Ƹ̵̡Ӝ̵̨̄Ʒ", "━━ {} ━━"]],
+  ["Разделители", ["─── ⋆⋅☆⋅⋆ ───", "୨୧ · · · ୨୧", "✧･ﾟ: *✧･ﾟ:*", "⸻ ♡ ⸻", "❄ ⋅ ❄ ⋅ ❄", "•───•°•❀•°•───•", "┈┈┈┈┈┈┈┈"]],
   ["Радость", ["(◕‿◕)", "(｡•́‿•̀｡)", "(≧▽≦)", "(＾▽＾)", "(⌒‿⌒)", "(* ^ ω ^)", "ヽ(・∀・)ﾉ", "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧",
     "(☆▽☆)", "٩(◕‿◕｡)۶", "(´｡• ω •｡`)", "(๑˃ᴗ˂)ﻭ", "＼(≧▽≦)／", "(─‿‿─)"]],
   ["Любовь", ["(♡˙︶˙♡)", "(´♡‿♡`)", "(っ˘з(˘⌣˘ )", "(づ｡◕‿‿◕｡)づ", "(つ≧▽≦)つ", "(◍•ᴗ•◍)❤", "( ˘ ³˘)♥",
@@ -44,6 +48,10 @@ const SYMBOL_GROUPS = [
   ["Символы", ["Ƹ̵̡Ӝ̵̨̄Ʒ", "εїз", "ʚɞ", "♡", "♥", "ღ", "❥", "✦", "✧", "★", "☆", "⋆", "☾", "☼", "✿", "❀", "❁", "❄", "☁", "☂",
     "♪", "♫", "∞", "☯", "✞", "→", "←", "↳", "•", "·", "—", "…", "✓", "✗", "｡ﾟ•┈୨♡୧┈•ﾟ｡", "⋆｡°✩"]],
 ];
+
+for (const [group, list] of SYMBOL_GROUPS) if (group === "Разделители") list.forEach((d) => DIVIDERS.add(d));
+// Самые частые символы — для раздела "Часто".
+const favoriteSymbols = (used) => Object.entries(used).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([symbol]) => symbol);
 
 // Ползунки своей темы: цвет задаётся тоном, насыщенностью и яркостью.
 function hslToHex([h, s, l]) {
@@ -77,8 +85,16 @@ function ownColors(bgHsl, accentHsl) {
   };
 }
 
+// Какая тема действует сейчас: выбранная вручную или дневная/ночная.
+function activeThemeId(s, now = new Date()) {
+  if (!s.autoTheme) return s.theme;
+  const h = now.getHours(), day = s.dayStart, night = s.nightStart;
+  const isDay = day < night ? h >= day && h < night : h >= day || h < night;
+  return isDay ? s.dayTheme : s.nightTheme;
+}
+
 function themeCss(s) {
-  const colors = allThemes(s).find((t) => t.id === s.theme)?.colors;
+  const colors = allThemes(s).find((t) => t.id === activeThemeId(s))?.colors;
   if (!colors) return "";
   const { bg, panel, text, accent } = colors;
   if (![bg, panel, text, accent].every((c) => /^#[0-9a-f]{6}$/i.test(c))) return "";

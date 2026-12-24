@@ -3,7 +3,7 @@ if (typeof importScripts === "function") importScripts("font.js", "theme.js");
 
 function paint() {
   chrome.storage.local.get(DEFAULTS, (s) => {
-    const colors = allThemes(s).find((t) => t.id === s.theme)?.colors ?? { bg: "#ffffff", accent: "#713f50" };
+    const colors = allThemes(s).find((t) => t.id === activeThemeId(s))?.colors ?? { bg: "#ffffff", accent: "#713f50" };
     const imageData = {};
     for (const size of [16, 32]) {
       const ctx = new OffscreenCanvas(size, size).getContext("2d");
@@ -21,5 +21,5 @@ function paint() {
 }
 chrome.runtime.onInstalled.addListener(paint);
 chrome.runtime.onStartup.addListener(paint);
-chrome.storage.onChanged.addListener((c) => (c.theme || c.themeColors || c.butterfly) && paint());
+chrome.storage.onChanged.addListener((c) => (c.theme || c.themeColors || c.butterfly || c.autoTheme || c.dayTheme || c.nightTheme) && paint());
 paint();
