@@ -24,7 +24,6 @@ const THEMES = [
   T("lavender", "Лаванда", "#f8f5ff", "#ede7fc", "#2d2442", "#6840b5"),
 ];
 const DIVIDERS = new Set();
-const DONATE_URL = "https://www.donationalerts.com/r/kioca_stw";
 const allThemes = (s) => [...THEMES, { id: "own", name: "Своя", colors: s.themeColors }];
 
 const BUTTERFLIES = ["Ƹ̵̡Ӝ̵̨̄Ʒ", "εїз", "ʚɞ", "ƸӜƷ"];

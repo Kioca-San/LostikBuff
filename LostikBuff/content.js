@@ -23,7 +23,7 @@
     return path.startsWith("/u/") && !!document.querySelector('[style*="--color-paper:"]');
   }
   function applyTheme() {
-    const css = (hasOwnDesign() ? "" : themeCss(settings) + backgroundCss(settings)) + readingCss(settings);
+    const css = (hasOwnDesign() ? "" : themeCss(settings) + backgroundCss(settings)) + readingCss(settings) + viewCss(settings, hasOwnDesign());
     const marks = friendsCss(settings.friends);
     if (friendStyle.textContent !== marks) friendStyle.textContent = marks;
     if (themeStyle.textContent !== css) themeStyle.textContent = css;
@@ -279,6 +279,7 @@
     extendSiteMenu();
     createTypingEffect(() => settings);
     createImageZoom(() => settings);
+    checkForUpdates();
     Fireworks.watch(() => settings, save);
     // Смена дневной и ночной темы.
     let shown = activeThemeId(settings);

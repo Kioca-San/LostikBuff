@@ -38,6 +38,8 @@ const DEFAULTS = {
   textSize: 0, // размер текста сайта, 0 — не менять
   compact: false,
   zoomImages: false,
+  viewBubbles: false, viewDots: false, viewRounded: false, // вид интерфейса: пузыри, точки, скругления
+  viewNavPill: false, viewNavBar: false, viewTabs: false, viewGradient: false, // плашка/полоска меню, табы, градиент
   used: {}, // сколько раз вставляли символ
   ownAuto: true, // в своей теме блоки и текст подбираются к фону
   themeColors: { bg: "#1b1d2a", panel: "#25283a", text: "#e6e8f5", accent: "#9db4ff" },

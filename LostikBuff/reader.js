@@ -1,5 +1,5 @@
 // Чтение ленты: крупный шрифт, компактный вид, увеличение картинок,
-// перенос настроек в файл.
+// автообновление ленты, перенос настроек в файл.
 const TEXT_SIZES = [0, 14, 16, 18, 20, 22]; // 0 — как на сайте
 
 function readingCss(s) {
@@ -76,3 +76,4 @@ function parseSettings(text) {
   if (out.themeColors) out.themeColors = { ...DEFAULTS.themeColors, ...out.themeColors };
   return out;
 }
+

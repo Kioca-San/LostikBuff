@@ -58,8 +58,8 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
       .footer { margin-top: 3px; padding: 6px 7px 3px; font-size: 10px; text-align: center;
         border-top: 1px solid var(--color-rule, #d8d0d9); color: var(--color-muted, #6c626d); }
       .footer a { color: var(--color-accent, #713f50); }
-      .footer .donate { display: inline-block; margin: 5px 0 2px; padding: 1px 7px; text-decoration: none;
-        border: 1px solid var(--color-rule, #d8d0d9); }
+      .update-note { margin: 3px 0; padding: 6px 7px; background: var(--color-selected, #f4eef5);
+        border: 1px solid var(--color-field, #938297); font-size: 11px; }
     </style>
     <button id="main" aria-label="LostikBuff" aria-haspopup="true"></button>
     <div id="menu" hidden></div>`;
@@ -112,6 +112,8 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
   const close = () => (menu.hidden = true);
 
   let fileMessage = "", bgMessage = "", friendMessage = "", friendDraft = "";
+  let updateInfo = window.__lbUpdate || null;
+  addEventListener("lb-update", (e) => { updateInfo = e.detail; render(); });
   function pressed(b, on) {
     b.setAttribute("aria-pressed", on);
     if (on) b.style.background = "var(--color-selected, #f4eef5)";
@@ -153,6 +155,9 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
       const now = activeThemeId(s);
       el("div", "label", "Тема: " + (allThemes(s).find((t) => t.id === now)?.name ?? ""));
       dots(now, (id) => save({ theme: id, autoTheme: false }));
+      el("div", "label", "Вид интерфейса");
+      for (const v of VIEW_LIST) item(v.icon, v.name, () => save({ [v.key]: !s[v.key] }), !!s[v.key]);
+      el("div", "label", "Цвета берутся от темы, на профилях не работает");
       el("div", "line");
       item("◐", "Темы по времени суток", () => save({ autoTheme: !s.autoTheme }), s.autoTheme);
       if (s.autoTheme) {
@@ -287,7 +292,8 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
     const s = get();
     main.textContent = s.butterfly;
     main.classList.toggle("off", !s.enabled);
-    main.title = "LostikBuff · " + (s.enabled ? currentFont(s).name : "шрифт выключен");
+    main.title = "LostikBuff · " + (s.enabled ? currentFont(s).name : "шрифт выключен") +
+      (updateInfo ? " · доступно обновление " + updateInfo.version : "");
     Snow.update(s);
     Garland.update(s);
     if (sliding) return;
@@ -297,6 +303,14 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
     const heading = el("div", "heading");
     el("strong", "", "LostikBuff", heading);
     el("span", "", s.butterfly, heading);
+    if (updateInfo) {
+      const note = el("div", "update-note", "", menu);
+      note.append("Вышла версия " + updateInfo.version + " — ");
+      const a = el("a", "", "обновить с GitHub", note);
+      a.href = updateInfo.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
     const tabs = el("div", "tabs");
     for (const [id, label] of [["font", "Шрифт"], ["theme", "Темы"], ["effects", "Эффекты"], ["friends", "Друзья"], ["feed", "Лента"], ["symbols", "Символы"]]) {
       const b = button(label, () => { tab = id; render(); menu.scrollTop = 0; }, tabs);
@@ -307,12 +321,6 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
     const footer = el("div", "footer", "Автор: ");
     const link = el("a", "", "stw", footer);
     link.href = AUTHOR_URL;
-    el("br", "", "", footer);
-    const donate = el("a", "donate", "♡ донат", footer);
-    donate.href = DONATE_URL;
-    donate.target = "_blank";
-    donate.rel = "noopener noreferrer";
-    el("div", "", "Только если хотите. Вам деньги нужнее.", footer);
     if (focused?.isConnected) focused.focus({ preventScroll: true });
     menu.scrollTop = scroll;
     place(s.pos);
