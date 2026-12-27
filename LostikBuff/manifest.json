@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LostikBuff",
-  "version": "3.5",
+  "version": "3.6",
   "description": "Шрифты, темы и символы для lostik.net. Автор: https://lostik.net/u/stw",
   "permissions": [
     "storage"
@@ -26,6 +26,8 @@
         "holiday.js",
         "extras.js",
         "reader.js",
+        "viewer.js",
+        "misc.js",
         "update.js",
         "button.js",
         "composer.js",

@@ -5,6 +5,7 @@
   let toast, toastTimer;
   let lastField = null;
   let ui;
+  let resMisc;
 
   const themeStyle = document.createElement("style");
   themeStyle.id = "lostik-theme";
@@ -24,7 +25,7 @@
   }
   function applyTheme() {
     const css = (hasOwnDesign() ? "" : themeCss(settings) + backgroundCss(settings)) + readingCss(settings) + viewCss(settings, hasOwnDesign());
-    const marks = friendsCss(settings.friends);
+    const marks = friendsCss(settings.friends) + userNotesCss(settings.userNotes);
     if (friendStyle.textContent !== marks) friendStyle.textContent = marks;
     if (themeStyle.textContent !== css) themeStyle.textContent = css;
   }
@@ -37,6 +38,7 @@
     applyTheme();
     convert = converter(currentFont(settings));
     ui?.render();
+    resMisc?.();  // блюр и кнопка «Наверх» — сразу по тумблеру, без обновления страницы
     renameMenuItems();
   }
   api.storage.local.get(DEFAULTS, (saved) => {
@@ -279,6 +281,8 @@
     extendSiteMenu();
     createTypingEffect(() => settings);
     createImageZoom(() => settings);
+    createImageViewer(() => settings);
+    resMisc = createResMisc(() => settings);
     checkForUpdates();
     Fireworks.watch(() => settings, save);
     // Смена дневной и ночной темы.

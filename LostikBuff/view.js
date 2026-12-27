@@ -9,6 +9,11 @@ const VIEW_LIST = [
   { key: "viewNavBar", icon: "▎", name: "Полоска у пункта меню" },
   { key: "viewTabs", icon: "▭", name: "Вкладки ленты плашками" },
   { key: "viewGradient", icon: "◐", name: "Градиентный акцент" },
+  { key: "viewCardBg", icon: "▦", name: "Записи на отдельной плашке" },
+  { key: "viewShadows", icon: "☁", name: "Мягкие тени у карточек" },
+  { key: "viewLift", icon: "⇑", name: "Карточки приподнимаются при наведении" },
+  { key: "viewAvatarRound", icon: "◯", name: "Круглые аватарки" },
+  { key: "viewUnderline", icon: "🔗", name: "Подчёркивания ссылок в записях" },
 ];
 
 function viewCss(s, ownDesign) {
@@ -45,6 +50,35 @@ article.post{background:transparent!important;border-color:transparent!important
   }
   if (s.viewGradient) {
     css += `.feed-update{background:${grad}!important;color:${accInk}!important;border-color:transparent!important;border-radius:999px!important}`;
+  }
+  if (s.viewCardBg) {
+    css += `article.post{background:var(--color-paper-2)!important}`;
+  }
+  if (s.viewShadows) {
+    // Тень слоёная, как у настоящих карточек: контактная + далёкая ambient.
+    // mix() приглушает фирменный --color-shadow по слоям.
+    const sh = (pc) => `color-mix(in srgb, var(--color-shadow) ${pc}%, transparent)`;
+    if (s.viewBubbles) {
+      // Как в чатах: тень облегает сам пузырь по кругу, у article тени нет.
+      css += `.post-content{box-shadow:0 0 0 1px ${sh(20)},0 1px 2px ${sh(45)},0 4px 10px ${sh(26)}!important}`;
+    } else {
+      css += `article.post{box-shadow:0 1px 2px ${sh(55)},0 6px 16px ${sh(38)},0 18px 36px ${sh(24)}!important}`;
+      css += `.panel{box-shadow:0 1px 2px ${sh(45)},0 10px 28px ${sh(24)}!important}`;
+    }
+  }
+  if (s.viewLift) {
+    const sh = (pc) => `color-mix(in srgb, var(--color-shadow) ${pc}%, transparent)`;
+    const liftShadow = `0 2px 4px ${sh(50)},0 14px 28px ${sh(36)},0 28px 56px ${sh(26)}`;
+    css += `article.post{transition:transform .15s ease,box-shadow .15s ease!important}.post-content{transition:box-shadow .15s ease!important}`;
+    css += s.viewBubbles
+      ? `article.post:hover{transform:translateY(-2px)}article.post:hover .post-content{box-shadow:${liftShadow}!important}`
+      : `article.post:hover{transform:translateY(-2px);box-shadow:${liftShadow}!important}`;
+  }
+  if (s.viewAvatarRound) {
+    css += `.avatar,.avatar-link img,.profile-avatar,.message-avatar{border-radius:50%!important}`;
+  }
+  if (s.viewUnderline) {
+    css += `.post-content a,.rich-text a{text-decoration:underline!important}`;
   }
   return css ? "\n" + css : "";
 }

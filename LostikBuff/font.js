@@ -24,6 +24,7 @@ const DEFAULTS = {
   snowAlpha: 0.5,
   garland: false,
   friends: {}, // логин -> цвет метки
+  userNotes: {}, // логин -> заметка рядом с ником
   typing: "off",
   autoTheme: false, // темы по времени суток
   dayTheme: "sakura",
@@ -38,8 +39,13 @@ const DEFAULTS = {
   textSize: 0, // размер текста сайта, 0 — не менять
   compact: false,
   zoomImages: false,
+  imageViewer: true, // улучшения просмотрщика фото: зум, клавиши, скачать/копировать оригинал
+  backTop: false, // плавающая кнопка «Наверх»
+  hideNames: false, // размывать ники и аватарки (для скриншотов)
   viewBubbles: false, viewDots: false, viewRounded: false, // вид интерфейса: пузыри, точки, скругления
   viewNavPill: false, viewNavBar: false, viewTabs: false, viewGradient: false, // плашка/полоска меню, табы, градиент
+  viewCardBg: false, viewShadows: false, viewLift: false, viewAvatarRound: false, viewUnderline: false, // плашка, тени, подъём, круглые аватарки, подчёркивания
+  collapsedGroups: ["view"], // свёрнутые группы меню: по умолчанию закрыт только «Вид интерфейса»
   used: {}, // сколько раз вставляли символ
   ownAuto: true, // в своей теме блоки и текст подбираются к фону
   themeColors: { bg: "#1b1d2a", panel: "#25283a", text: "#e6e8f5", accent: "#9db4ff" },
