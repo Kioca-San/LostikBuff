@@ -25,7 +25,7 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
         background: var(--color-heading, #eee5ef); color: var(--color-accent, #713f50);
         border-bottom: 1px solid var(--color-rule, #d8d0d9); }
       .tabs { display: flex; margin: 0 -3px 3px; border-bottom: 1px solid var(--color-rule, #d8d0d9); }
-      .tabs button { flex: auto; padding: 6px 2px; font-size: 11px; }
+      .tabs button { flex: auto; padding: 6px 1px; font-size: 10px; white-space: nowrap; }
       .add { display: flex; padding: 0 4px; }
       .add input { flex: 1; min-width: 0; }
       input:not([type]), select { font: 12px Tahoma, Arial, sans-serif; padding: 3px; background: var(--color-paper, #fff);
@@ -59,7 +59,7 @@ function createButton({ get, save, toggle, transformSelection, insertSymbol, pre
         border-top: 1px solid var(--color-rule, #d8d0d9); color: var(--color-muted, #6c626d); }
       .footer a { color: var(--color-accent, #713f50); }
       #menu [hidden] { display: none !important; }
-      .tabs .tab-icon { margin-right: 3px; opacity: .75; }
+      .tabs .tab-icon { margin-right: 2px; opacity: .75; }
       .group-head { font-weight: bold; background: var(--color-heading, #eee5ef); }
       .group-box .item { padding-left: 15px; }
       .update-note { margin: 3px 0; padding: 6px 7px; background: var(--color-selected, #f4eef5);
